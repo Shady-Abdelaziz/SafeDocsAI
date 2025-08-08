@@ -354,23 +354,9 @@ LLM_MODEL=llama3.1:8b
 
 ---
 
-## 🤝 Contributing
-
-Contributions are welcome! Please see our [Contributing Guidelines](CONTRIBUTING.md).
-
-### **Development Setup**
-```bash
-git clone https://github.com/Shady-Abdelaziz/SafeDocsAI.git
-cd SafeDocsAI
-pip install -r requirements.txt
-pre-commit install
-```
-
----
-
 ## 📄 License
 
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the Apache-2.0 license  - see the [LICENSE](LICENSE) file for details.
 
 ---
 
