@@ -190,28 +190,7 @@ GET  /api/ask-stream       # Ask question (streaming response)
 GET  /api/query-history    # Query history
 ```
 
-### **Example Usage**
 
-```python
-import requests
-
-# Login
-response = requests.post("http://localhost:8000/api/auth/login", 
-                        json={"email": "user@example.com", "password": "password"})
-token = response.json()["access_token"]
-
-# Upload document
-with open("document.pdf", "rb") as f:
-    requests.post("http://localhost:8000/api/upload",
-                 files={"file": f},
-                 headers={"Authorization": f"Bearer {token}"})
-
-# Ask question
-response = requests.post("http://localhost:8000/api/ask",
-                        json={"question": "What is this document about?"},
-                        headers={"Authorization": f"Bearer {token}"})
-print(response.json()["answer"])
-```
 
 ---
 
@@ -336,27 +315,47 @@ LLM_MODEL=llama3.1:8b
 
 ## 🛣️ Roadmap
 
-### **Upcoming Features**
-- [ ] Multiple document formats (DOCX, PPTX, etc.)
-- [ ] Advanced search filters and sorting
-- [ ] Document collaboration and sharing
-- [ ] API rate limiting and quotas
-- [ ] Multi-language support
-- [ ] GraphQL API endpoint
-- [ ] Kubernetes deployment manifests
-- [ ] Redis caching layer
+### **📄 Document Processing Enhancements**
+- [ ] **OCR Integration**: Tesseract/PaddleOCR for scanned PDFs and images
+- [ ] **Extended Format Support**: DOCX, PPTX, XLSX, CSV, JSON, XML, HTML
+- [ ] **Multi-Document Chat**: Cross-document questioning and analysis
+- [ ] **Batch Processing**: Upload and process multiple files simultaneously
+- [ ] **Document Versioning**: Track changes and maintain document history
+- [ ] **Smart Content Extraction**: Tables, images, charts recognition
 
-### **Performance Improvements**
-- [ ] GPU acceleration for embeddings
-- [ ] Async document processing
-- [ ] Vector compression techniques
-- [ ] Query result caching
+### **🌍 Multilingual & Accessibility**
+- [ ] **Full Multilingual Support**: Arabic, Spanish, French, German, Chinese, Japanese
+- [ ] **Language Auto-Detection**: Automatic document language identification
+- [ ] **Cross-Language Search**: Query in one language, search in another
+- [ ] **RTL Language Support**: Better Arabic and Hebrew text handling
+- [ ] **Voice Integration**: 
+  - Speech-to-Text for voice questions
+  - Text-to-Speech for answer playback
+  - Voice commands for navigation
+
+
+### **🔄 Multi-Document Intelligence**
+- [ ] **Cross-Document Analysis**: Compare and correlate information across files
+- [ ] **Document Relationships**: Automatic linking of related content
+- [ ] **Conversation Context**: Maintain context across multiple document discussions
+- [ ] **Smart Summarization**: Multi-document summaries and insights
+- [ ] **Document Collections**: Group related documents for batch queries
+
+### **🎤 Voice & Audio Features**
+- [ ] **Voice Commands**: 
+  - "Upload document", "Search for...", "Summarize this"
+  - Navigation and control via voice
+- [ ] **Multiple TTS Engines**: OpenAI TTS, Google TTS, Azure Speech
+- [ ] **Voice Profiles**: Personalized voice preferences per user
+- [ ] **Audio Document Support**: Transcribe audio files (MP3, WAV, M4A)
+- [ ] **Real-time Voice Chat**: Live voice conversations with AI
+
 
 ---
 
 ## 📄 License
 
-This project is licensed under the Apache-2.0 license  - see the [LICENSE](LICENSE) file for details.
+This project is licensed under the Apache License - see the [LICENSE](LICENSE) file for details.
 
 ---
 
