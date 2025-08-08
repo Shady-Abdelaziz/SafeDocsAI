@@ -1,0 +1,387 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Q&A Service - Dashboard</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: #f5f7fa;
+            min-height: 100vh;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .logout-btn {
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+        
+        .stats {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+            margin: 2rem;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .stat-number {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #667eea;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+        }
+        
+        .panel {
+            background: white;
+            border-radius: 15px;
+            padding: 2rem;
+        }
+        
+        .upload-area {
+            border: 2px dashed #667eea;
+            border-radius: 10px;
+            padding: 2rem;
+            text-align: center;
+            cursor: pointer;
+            margin-bottom: 1rem;
+        }
+        
+        .file-input {
+            display: none;
+        }
+        
+        .upload-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            margin-top: 1rem;
+        }
+        
+        .chat-container {
+            display: flex;
+            flex-direction: column;
+            height: 500px;
+        }
+        
+        .chat-messages {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 1rem;
+        }
+        
+        .message {
+            margin-bottom: 1rem;
+            padding: 1rem;
+            border-radius: 10px;
+            max-width: 80%;
+        }
+        
+        .message.user {
+            background: #667eea;
+            color: white;
+            margin-left: auto;
+        }
+        
+        .message.assistant {
+            background: white;
+            color: #333;
+            border: 1px solid #e1e5e9;
+        }
+        
+        .chat-input {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .chat-input input {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid #e1e5e9;
+            border-radius: 8px;
+        }
+        
+        .send-btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+        
+        .error, .success {
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 1rem;
+            display: none;
+        }
+        
+        .error {
+            background: #fee;
+            color: #c33;
+        }
+        
+        .success {
+            background: #efe;
+            color: #3c3;
+        }
+        
+        .document-list {
+            max-height: 300px;
+            overflow-y: auto;
+        }
+        
+        .document-item {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>🤖 AI Q&A Dashboard</h1>
+        <button class="logout-btn" onclick="logout()">Logout</button>
+    </div>
+    
+    <div class="stats" id="statsContainer">
+        <div class="stat-card">
+            <div class="stat-number" id="totalQueries">0</div>
+            <div>Total Queries</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-number" id="totalDocuments">0</div>
+            <div>Documents</div>
+        </div>
+    </div>
+    
+    <div class="container">
+        <div class="panel">
+            <h2>📁 Upload Documents</h2>
+            
+            <div id="uploadError" class="error"></div>
+            <div id="uploadSuccess" class="success"></div>
+            
+            <div class="upload-area" onclick="document.getElementById('fileInput').click()">
+                <p>📄 Click to upload files</p>
+                <p style="font-size: 12px; color: #666;">PDF, TXT (Max 10MB)</p>
+                <input type="file" class="file-input" id="fileInput" accept=".pdf,.txt">
+                <button type="button" class="upload-btn">Choose File</button>
+            </div>
+            
+            <h3>📚 Your Documents</h3>
+            <div class="document-list" id="documentList">
+                <!-- Documents will be loaded here -->
+            </div>
+        </div>
+        
+        <div class="panel">
+            <h2>💬 Ask Questions</h2>
+            
+            <div class="chat-container">
+                <div class="chat-messages" id="chatMessages">
+                    <div class="message assistant">
+                        <p>Hello! Upload documents and ask questions about them.</p>
+                    </div>
+                </div>
+                
+                <div class="chat-input">
+                    <input type="text" id="questionInput" placeholder="Ask a question...">
+                    <button class="send-btn" id="sendBtn" onclick="askQuestion()">Send</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Load initial data
+        loadStats();
+        loadDocuments();
+        
+        // File upload
+        document.getElementById('fileInput').addEventListener('change', uploadFile);
+        
+        // Question input enter key
+        document.getElementById('questionInput').addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') askQuestion();
+        });
+        
+        async function uploadFile() {
+            const fileInput = document.getElementById('fileInput');
+            const file = fileInput.files[0];
+            
+            if (!file) return;
+            
+            const errorDiv = document.getElementById('uploadError');
+            const successDiv = document.getElementById('uploadSuccess');
+            
+            errorDiv.style.display = 'none';
+            successDiv.style.display = 'none';
+            
+            const formData = new FormData();
+            formData.append('file', file);
+            
+            try {
+                const response = await fetch('/api/upload', {
+                    method: 'POST',
+                    body: formData
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    successDiv.textContent = `Document uploaded successfully! ${data.chunks_created} chunks created.`;
+                    successDiv.style.display = 'block';
+                    loadDocuments();
+                    loadStats();
+                } else {
+                    errorDiv.textContent = data.detail || 'Upload failed';
+                    errorDiv.style.display = 'block';
+                }
+            } catch (error) {
+                errorDiv.textContent = 'Upload failed. Please try again.';
+                errorDiv.style.display = 'block';
+            }
+            
+            fileInput.value = '';
+        }
+        
+        async function askQuestion() {
+            const input = document.getElementById('questionInput');
+            const question = input.value.trim();
+            
+            if (!question) return;
+            
+            const messagesDiv = document.getElementById('chatMessages');
+            const sendBtn = document.getElementById('sendBtn');
+            
+            // Add user message
+            const userMsg = document.createElement('div');
+            userMsg.className = 'message user';
+            userMsg.innerHTML = `<p>${question}</p>`;
+            messagesDiv.appendChild(userMsg);
+            
+            // Add assistant message placeholder
+            const assistantMsg = document.createElement('div');
+            assistantMsg.className = 'message assistant';
+            assistantMsg.innerHTML = '<p>Thinking...</p>';
+            messagesDiv.appendChild(assistantMsg);
+            
+            input.value = '';
+            sendBtn.disabled = true;
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+            
+            try {
+                const response = await fetch('/api/ask', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ question })
+                });
+                
+                const data = await response.json();
+                
+                if (response.ok) {
+                    assistantMsg.innerHTML = `<p>${data.answer}</p>`;
+                    loadStats();
+                } else {
+                    assistantMsg.innerHTML = `<p>Error: ${data.detail}</p>`;
+                }
+            } catch (error) {
+                assistantMsg.innerHTML = '<p>Error occurred. Please try again.</p>';
+            }
+            
+            sendBtn.disabled = false;
+            messagesDiv.scrollTop = messagesDiv.scrollHeight;
+        }
+        
+        async function loadStats() {
+            try {
+                const response = await fetch('/api/stats');
+                const data = await response.json();
+                
+                if (response.ok) {
+                    document.getElementById('totalQueries').textContent = data.stats.total_queries || 0;
+                    document.getElementById('totalDocuments').textContent = data.stats.document_count || 0;
+                }
+            } catch (error) {
+                console.error('Failed to load stats:', error);
+            }
+        }
+        
+        async function loadDocuments() {
+            try {
+                const response = await fetch('/api/documents');
+                const data = await response.json();
+                
+                if (response.ok) {
+                    const listDiv = document.getElementById('documentList');
+                    listDiv.innerHTML = '';
+                    
+                    data.documents.forEach(doc => {
+                        const item = document.createElement('div');
+                        item.className = 'document-item';
+                        item.innerHTML = `
+                            <div>
+                                <strong>${doc.filename}</strong>
+                                <small>(${doc.chunks_count} chunks)</small>
+                            </div>
+                        `;
+                        listDiv.appendChild(item);
+                    });
+                }
+            } catch (error) {
+                console.error('Failed to load documents:', error);
+            }
+        }
+        
+        async function logout() {
+            try {
+                await fetch('/api/auth/logout', { method: 'POST' });
+                window.location.href = '/';
+            } catch (error) {
+                window.location.href = '/';
+            }
+        }
+    </script>
+</body>
+</html>

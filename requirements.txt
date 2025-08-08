@@ -1,0 +1,27 @@
+fastapi==0.104.1
+uvicorn==0.24.0
+python-multipart==0.0.6
+python-dotenv==1.0.1
+pyjwt==2.8.0
+
+# LangChain packages
+langchain==0.3.27
+langchain-community==0.3.27
+langchain-core==0.3.72
+langchain-experimental==0.3.4
+langchain-ollama==0.3.6
+
+# Vector database
+qdrant-client==1.15.0
+
+# Document processing
+docling==2.43.0
+unstructured==0.16.11
+
+# Embeddings and models
+ollama==0.5.3
+
+# Utilities
+pydantic==2.11
+aiohttp==3.10.10
+requests==2.32.3
