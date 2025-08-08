@@ -123,47 +123,159 @@ graph TB
 
 ## 🔧 Quick Start
 
-### **Prerequisites**
+### **# AI Q&A Service - Docker Deployment
+
+## 🚀 Prerequisites
 - Docker & Docker Compose
-- 8GB+ RAM recommended
-- 10GB+ disk space for models
+- 10GB+ free disk space
+- Good internet connection (if downloading models)
 
-### **Installation**
+---
 
+## 📦 Deployment Instructions
+
+### Step 1: Clone and Start Services
 ```bash
-# Clone repository
-git clone https://github.com/Shady-Abdelaziz/SafeDocsAI.git
-cd SafeDocsAI
-
-# Start all services
+git clone <your-repo-url>
+cd ai-qa-service
 docker-compose up -d
-
-# Monitor initial setup (downloads models ~5-10 mins)
-docker-compose logs -f ollama
-
-# Access the application
-# Web UI: http://localhost:8000
-# API Docs: http://localhost:8000/docs
 ```
 
-### **Manual Setup (Alternative)**
+### Step 2: Setup AI Models 
+
+**Download models directly in the container:**
+
+Open your terminal/command prompt and run these commands:
 
 ```bash
-# Install dependencies
-pip install -r requirements.txt
+# Enter the Ollama container
+docker exec -it ollama-service bash
+```
 
-# Install and start Ollama
-curl -fsSL https://ollama.ai/install.sh | sh
+Now you'll be **inside the container**. Run these commands one by one:
+
+```bash
+# Pull embedding model (takes 2-5 minutes)
 ollama pull nomic-embed-text:latest
+
+# Pull language model (takes 10-25 minutes) 
 ollama pull llama3.1:8b
 
-# Start Qdrant
-docker run -p 6333:6333 -v $(pwd)/qdrant_data:/qdrant/storage qdrant/qdrant
+# Verify both models are installed
+ollama list
 
-# Run application
-uvicorn app:app --host 0.0.0.0 --port 8000
+# Exit back to your host terminal
+exit
 ```
 
+You'll see download progress bars for each model.
+
+**Then restart your app:**
+```bash
+docker-compose restart app
+```
+
+---
+
+## ✅ Verify Installation
+
+1. **Check all services are running:**
+   ```bash
+   docker-compose ps
+   ```
+
+2. **Test the application:**
+   - Visit: http://localhost:8000
+   - Register account
+   - Upload a document
+   - Ask a question
+
+3. **Check models in container:**
+   ```bash
+   docker exec -it ollama-service ollama list
+   ```
+
+---
+
+## 🌐 Access Points
+
+- **Web App**: http://localhost:8000
+- **API Docs**: http://localhost:8000/docs
+- **Qdrant Dashboard**: http://localhost:6333/dashboard
+
+---
+
+## 🔧 Management Commands
+
+```bash
+# Start services
+docker-compose up -d
+
+# Stop services
+docker-compose down
+
+# View logs
+docker-compose logs -f app
+
+# Restart if needed
+docker-compose restart
+
+# Clean everything (DELETES ALL DATA!)
+docker-compose down -v
+```
+
+---
+
+## 🆘 Troubleshooting
+
+### App shows "model not found" error:
+```bash
+# Check if models exist in container
+docker exec -it ollama-service ollama list
+
+# If empty, follow Case 1 or Case 2 above
+```
+
+### Services won't start:
+```bash
+# Check status
+docker-compose ps
+
+# Check logs
+docker-compose logs app
+docker-compose logs ollama
+```
+
+### Out of disk space:
+```bash
+# Check Docker space usage
+docker system df
+
+# Clean unused containers/images
+docker system prune
+```
+
+---
+
+## 📊 What Gets Downloaded/Copied
+
+| Model | Size | Purpose |
+|-------|------|---------|
+| nomic-embed-text:latest | ~500MB | Document embeddings |
+| llama3.1:8b | ~4.7GB | AI responses |
+| **Total** | **~5.2GB** | **Required models** |
+
+---
+
+## 🎯 Quick Test Steps
+
+1. Visit http://localhost:8000
+2. Register new account  
+3. Upload a PDF/TXT file
+4. Ask: "What is this document about?"
+5. Should get relevant response in 5-15 seconds
+
+**If you get "no models found" - follow Case 1 or Case 2 setup above!**
 ---
 
 ## 📡 API Reference
